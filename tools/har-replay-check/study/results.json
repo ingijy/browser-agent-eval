@@ -1,0 +1,518 @@
+{
+  "playwright": "1.62.1",
+  "node": "v24.24.0",
+  "samples": 71,
+  "recorded": {
+    "entries": 634,
+    "checked": 632,
+    "external": 2,
+    "modifiedProbes": 0,
+    "phasedChecks": 59,
+    "counts": {
+      "external": 2,
+      "same": 527,
+      "redirect": 3,
+      "changed": 10,
+      "equivalent": 62,
+      "pending": 15,
+      "incomplete": 15
+    },
+    "repositories": {
+      "microsoft/playwright": {
+        "files": 3,
+        "rows": 9,
+        "changed": 0,
+        "pending": 0
+      },
+      "NoamGaash/playwright-advanced-har": {
+        "files": 5,
+        "rows": 8,
+        "changed": 3,
+        "pending": 0
+      },
+      "GeotrekCE/Geotrek-rando-widget": {
+        "files": 6,
+        "rows": 148,
+        "changed": 0,
+        "pending": 0
+      },
+      "NDLANO/editorial-frontend": {
+        "files": 57,
+        "rows": 469,
+        "changed": 7,
+        "pending": 15
+      }
+    },
+    "observations": [
+      {
+        "fixture": 5,
+        "changed": [
+          {
+            "from": 2,
+            "to": 1,
+            "fields": [
+              "status",
+              "body"
+            ]
+          }
+        ],
+        "pending": [],
+        "plan": {
+          "cuts": [
+            {
+              "after": 1,
+              "witness": [
+                1,
+                2
+              ]
+            }
+          ],
+          "remainingCompleted": [],
+          "pendingAfter": 0
+        }
+      },
+      {
+        "fixture": 6,
+        "changed": [
+          {
+            "from": 2,
+            "to": 1,
+            "fields": [
+              "body"
+            ]
+          },
+          {
+            "from": 3,
+            "to": 1,
+            "fields": [
+              "body"
+            ]
+          }
+        ],
+        "pending": [],
+        "plan": {
+          "cuts": [
+            {
+              "after": 1,
+              "witness": [
+                1,
+                2
+              ]
+            },
+            {
+              "after": 2,
+              "witness": [
+                2,
+                3
+              ]
+            }
+          ],
+          "remainingCompleted": [],
+          "pendingAfter": 0
+        }
+      },
+      {
+        "fixture": 15,
+        "changed": [],
+        "pending": [
+          2,
+          3,
+          4
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 16,
+        "changed": [],
+        "pending": [
+          5
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 28,
+        "changed": [
+          {
+            "from": 19,
+            "to": 4,
+            "fields": [
+              "body"
+            ]
+          }
+        ],
+        "pending": [
+          22
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 38,
+        "changed": [],
+        "pending": [
+          2,
+          3,
+          4
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 40,
+        "changed": [
+          {
+            "from": 19,
+            "to": 4,
+            "fields": [
+              "body"
+            ]
+          },
+          {
+            "from": 22,
+            "to": 16,
+            "fields": [
+              "body"
+            ]
+          },
+          {
+            "from": 25,
+            "to": 4,
+            "fields": [
+              "body"
+            ]
+          },
+          {
+            "from": 28,
+            "to": 16,
+            "fields": [
+              "body"
+            ]
+          }
+        ],
+        "pending": [],
+        "plan": {
+          "cuts": [
+            {
+              "after": 18,
+              "witness": [
+                4,
+                19
+              ]
+            }
+          ],
+          "remainingCompleted": [
+            25
+          ],
+          "pendingAfter": 0
+        }
+      },
+      {
+        "fixture": 44,
+        "changed": [],
+        "pending": [
+          9,
+          11
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 57,
+        "changed": [],
+        "pending": [
+          9
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 59,
+        "changed": [],
+        "pending": [
+          23,
+          24
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 66,
+        "changed": [],
+        "pending": [
+          22,
+          23
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 71,
+        "changed": [
+          {
+            "from": 18,
+            "to": 4,
+            "fields": [
+              "body"
+            ]
+          },
+          {
+            "from": 20,
+            "to": 11,
+            "fields": [
+              "body"
+            ]
+          }
+        ],
+        "pending": [],
+        "plan": {
+          "cuts": [
+            {
+              "after": 17,
+              "witness": [
+                4,
+                18
+              ]
+            }
+          ],
+          "remainingCompleted": [],
+          "pendingAfter": 0
+        }
+      }
+    ]
+  },
+  "lastCheckpoint": {
+    "entries": 634,
+    "checked": 632,
+    "external": 2,
+    "modifiedProbes": 430,
+    "phasedChecks": 59,
+    "counts": {
+      "external": 2,
+      "same": 540,
+      "redirect": 3,
+      "changed": 6,
+      "equivalent": 53,
+      "pending": 15,
+      "incomplete": 15
+    },
+    "repositories": {
+      "microsoft/playwright": {
+        "files": 3,
+        "rows": 9,
+        "changed": 0,
+        "pending": 0
+      },
+      "NoamGaash/playwright-advanced-har": {
+        "files": 5,
+        "rows": 8,
+        "changed": 3,
+        "pending": 0
+      },
+      "GeotrekCE/Geotrek-rando-widget": {
+        "files": 6,
+        "rows": 148,
+        "changed": 0,
+        "pending": 0
+      },
+      "NDLANO/editorial-frontend": {
+        "files": 57,
+        "rows": 469,
+        "changed": 3,
+        "pending": 15
+      }
+    },
+    "observations": [
+      {
+        "fixture": 5,
+        "changed": [
+          {
+            "from": 2,
+            "to": 1,
+            "fields": [
+              "status",
+              "body"
+            ]
+          }
+        ],
+        "pending": [],
+        "plan": {
+          "cuts": [
+            {
+              "after": 1,
+              "witness": [
+                1,
+                2
+              ]
+            }
+          ],
+          "remainingCompleted": [],
+          "pendingAfter": 0
+        }
+      },
+      {
+        "fixture": 6,
+        "changed": [
+          {
+            "from": 2,
+            "to": 1,
+            "fields": [
+              "body"
+            ]
+          },
+          {
+            "from": 3,
+            "to": 1,
+            "fields": [
+              "body"
+            ]
+          }
+        ],
+        "pending": [],
+        "plan": {
+          "cuts": [
+            {
+              "after": 1,
+              "witness": [
+                1,
+                2
+              ]
+            },
+            {
+              "after": 2,
+              "witness": [
+                2,
+                3
+              ]
+            }
+          ],
+          "remainingCompleted": [],
+          "pendingAfter": 0
+        }
+      },
+      {
+        "fixture": 15,
+        "changed": [],
+        "pending": [
+          2,
+          3,
+          4
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 16,
+        "changed": [],
+        "pending": [
+          5
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 28,
+        "changed": [],
+        "pending": [
+          22
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 38,
+        "changed": [],
+        "pending": [
+          2,
+          3,
+          4
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 40,
+        "changed": [
+          {
+            "from": 19,
+            "to": 4,
+            "fields": [
+              "body"
+            ]
+          }
+        ],
+        "pending": [],
+        "plan": {
+          "cuts": [
+            {
+              "after": 18,
+              "witness": [
+                4,
+                19
+              ]
+            }
+          ],
+          "remainingCompleted": [],
+          "pendingAfter": 0
+        }
+      },
+      {
+        "fixture": 44,
+        "changed": [],
+        "pending": [
+          9,
+          11
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 57,
+        "changed": [],
+        "pending": [
+          9
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 59,
+        "changed": [],
+        "pending": [
+          23,
+          24
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 66,
+        "changed": [],
+        "pending": [
+          22,
+          23
+        ],
+        "plan": null
+      },
+      {
+        "fixture": 71,
+        "changed": [
+          {
+            "from": 18,
+            "to": 4,
+            "fields": [
+              "body"
+            ]
+          },
+          {
+            "from": 20,
+            "to": 11,
+            "fields": [
+              "body"
+            ]
+          }
+        ],
+        "pending": [],
+        "plan": {
+          "cuts": [
+            {
+              "after": 17,
+              "witness": [
+                4,
+                18
+              ]
+            }
+          ],
+          "remainingCompleted": [],
+          "pendingAfter": 0
+        }
+      }
+    ]
+  }
+}

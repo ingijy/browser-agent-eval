@@ -1,0 +1,7 @@
+.study-cache/
+node_modules/
+*.tgz
+/har-replay-check.html
+*.har
+!examples/cart.har
+!examples/cart-phased.har

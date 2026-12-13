@@ -6,6 +6,12 @@ A small benchmark that checks whether a browser agent actually completes a shopp
 
 **4 tasks · 20 synthetic products · scripted baseline + real LLM agent · inspectable PASS / FAIL evidence.** No database, payment, or build step.
 
+## Check Playwright HAR replay
+
+[HAR Replay Check](tools/har-replay-check) is a standalone MIT-licensed tool for testing recorded network fixtures. In the [shopping example](tools/har-replay-check/study/README.md#what-this-changes-in-an-evaluation), a simulated HTTP cart returns the wrong state even though every response is HTTP 200. One phase change restores both verdicts. The original local-storage benchmark runs unchanged.
+
+Try the [before and after examples](tools/har-replay-check#try-it) or read the [71-file study](tools/har-replay-check/study/README.md). [中文说明](tools/har-replay-check/README.zh-CN.md)
+
 ## Why I built it
 
 An agent saying “done” does not prove that it met the user's constraints. I built this small benchmark to practice defining success, executing agents in an environment, recording their behavior, and verifying outcomes independently. Failed runs are useful evidence too.

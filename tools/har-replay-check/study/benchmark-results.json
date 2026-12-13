@@ -1,0 +1,17 @@
+{
+  "task": "keyboard_001",
+  "playwright": "1.62.1",
+  "scenario": "simulated HTTP cart from two saved examples",
+  "runs": [
+    {
+      "expected": "FAIL",
+      "replayed": "PASS",
+      "phased": "FAIL"
+    },
+    {
+      "expected": "PASS",
+      "replayed": "FAIL",
+      "phased": "PASS"
+    }
+  ]
+}

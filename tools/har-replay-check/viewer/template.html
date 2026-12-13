@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>HAR Replay Check</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#192f33;--dim:#52686b;--line:#d8e1de;--green:#076654;--mint:#d9f4e9;--red:#af3b20;--peach:#fff0e8;--white:#fff;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;background:#f4f6f3;color:var(--ink);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif} main,header>div{width:min(1112px,92%);margin:auto}
+header{background:#102f32;color:white}header>div,.row,.controls,.stat,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.between,header>div{justify-content:space-between}header>div{padding:17px 0}.brand{font-size:18px;font-weight:720;letter-spacing:-.4px}.brand svg{width:34px;height:34px}
+button,.file,select{color:var(--ink);font:inherit;font-size:14px;cursor:pointer;border:1px solid #bccbc7;border-radius:7px;padding:9px 14px;background:white}button:hover,.file:hover,select:hover{border-color:var(--green);box-shadow:0 1px 4px #174f4022}button:focus-visible,select:focus-visible,.file:focus-within{outline:3px solid #ffb870;outline-offset:3px}button:disabled{opacity:.4;cursor:default}
+header button{padding:5px 11px;color:#fff;background:transparent;border-color:#71918b}
+main{padding:36px 0 26px}h1,h2,p{margin:0}h1{font-size:clamp(26px,3.2vw,40px);letter-spacing:-.9px;line-height:1.25}h2{font-size:19px;letter-spacing:-.2px}.intro{margin:7px 0 23px;color:var(--dim);max-width:850px}.controls{gap:8px}.file{color:#fff;border-color:var(--green);background:var(--green);font-weight:650;position:relative}.file input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+small,footer,.muted{color:var(--dim);font-size:13px}#privacy{margin:8px 0 22px}#error{padding:10px 14px;margin-bottom:18px;background:var(--peach);color:var(--red);border-left:3px solid}
+.box{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
+.pad{padding:20px 24px}.source{color:var(--green);font:600 13px var(--mono)}.totals{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px}.stat{display:block;border-left:1px solid var(--line);padding-left:22px}.stat:first-child{border:none;padding-left:0}.stat strong{display:block;font:600 32px/1.1 var(--mono);margin:4px 0}.stat:nth-child(2) strong{color:var(--red)}.stat span{font-size:14px;color:var(--dim)}
+#plan{margin-top:18px;background:#ebf7f2;border-left:3px solid var(--green);padding:14px 18px;border-radius:0 6px 6px 0}#plan.caution{background:#fff5e3;border-color:#b7771c}#plan p{color:#344e4e;font-size:14px;margin-top:5px}
+#rail{display:flex;align-items:stretch;gap:7px;overflow:auto;padding:2px 0 6px;margin-top:18px}.segment{flex:1 0 93px;padding:10px;border-radius:6px;text-align:center;font:600 14px var(--mono);background:var(--mint);color:var(--green)}.segment.warn{color:var(--red);background:var(--peach)}.segment.mark{border-left:3px dashed #437e74;padding-left:8px;border-radius:0 6px 6px 0;margin-left:5px}.segment div{font:12px/1.5 system-ui,sans-serif;margin-top:4px}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}th,td{padding:12px 18px;border-top:1px solid #e2e8e6;vertical-align:middle}th{color:#596b6a;background:#f5f8f6;font-size:12px;font-weight:650;white-space:nowrap}td:not(:last-child){white-space:nowrap}td:first-child,td:nth-child(2),td:nth-child(3){font:14px var(--mono)}td:last-child{min-width:180px}.tag{display:inline-block;color:var(--green);background:var(--mint);border-radius:5px;font-size:13px;font-weight:600;padding:2px 7px}.warn .tag{color:var(--red);background:var(--peach)}
+.bottom{padding:12px 20px;border-top:1px solid var(--line)}#explain{padding-bottom:10px;max-width:900px}footer{margin:20px 0} [hidden]{display:none!important} .drag{outline:4px dashed var(--green);outline-offset:-5px}
+@media(max-width:680px){main{padding:25px 0} .pad{padding:16px} .stat,.stat:nth-child(3){padding-left:12px}.stat:nth-child(3){border:none;padding-left:0}.totals{grid-template-columns:1fr 1fr;row-gap:15px}th,td{padding:11px 12px}#local{display:none}.brand{font-size:16px}button,.file{padding:9px 11px} }
+</style>
+</head>
+<body>
+<header><div>
+<div class="brand"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#a1efd1"/><path d="M9 12h14a6 6 0 0 1 0 12h-3M14 7l-5 5 5 5M8 24l3 3 6-7" stroke="#102f32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>HAR Replay Check</div>
+<div class="row"><span id="local"></span><button id="lang">中文</button></div>
+</div></header>
+<main>
+<h1 id="title"></h1><p class="intro" id="intro"></p>
+<div class="controls">
+<label class="file"><span id="choose"></span><input type="file" id="file" accept=".har,.json,application/json"></label>
+<button id="before"></button><button id="after"></button>
+</div>
+<p class="muted" id="privacy"></p>
+<div role="alert" id="error" hidden></div>
+<section class="box pad" aria-live="polite">
+<div class="row between"><div class="source" id="source"></div><button id="save"></button></div>
+<div class="totals">
+<div class="stat"><strong id="n0"></strong><span id="s0"></span></div>
+<div class="stat"><strong id="n1"></strong><span id="s1"></span></div>
+<div class="stat"><strong id="n2"></strong><span id="s2"></span></div>
+<div class="stat"><strong id="n3"></strong><span id="s3"></span></div>
+</div>
+<div id="rail"></div>
+<div id="plan"><b id="hint"></b><p id="action"></p></div>
+</section>
+<section class="box">
+<div class="row between pad"><h2 id="detail"></h2><select id="filter"><option value="all"></option><option value="review"></option><option value="changed"></option></select></div>
+<div class="tablewrap"><table>
+<thead><tr><th id="c0"></th><th id="c1"></th><th id="c2"></th><th id="c3"></th><th id="c4"></th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<div class="row between bottom"><span id="range" class="muted"></span><div class="controls"><button id="prev"></button><button id="next"></button></div></div>
+</section>
+<footer><p id="explain"></p>HAR Replay Check · v0.1.0 · MIT</footer>
+</main>
+<script>/* INLINE */</script>
+</body>
+</html>

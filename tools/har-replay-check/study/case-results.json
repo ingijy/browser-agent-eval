@@ -1,0 +1,40 @@
+{
+  "fixture": 40,
+  "playwright": "1.62.1",
+  "revisionAndStatusDiffer": true,
+  "recorded": {
+    "checked": 33,
+    "request19Selected": 4,
+    "changed": [
+      19,
+      22,
+      25,
+      28
+    ],
+    "pending": []
+  },
+  "lastIncomingCheckpoint": {
+    "checked": 33,
+    "request19Selected": 4,
+    "changed": [
+      19
+    ],
+    "pending": []
+  },
+  "lastWithCutAfter18": {
+    "checked": 33,
+    "request19Selected": 19,
+    "changed": [],
+    "pending": []
+  },
+  "simulatedBlanketRewrite": {
+    "checked": 33,
+    "request19Selected": 19,
+    "changed": [],
+    "pending": [
+      31,
+      32,
+      33
+    ]
+  }
+}
