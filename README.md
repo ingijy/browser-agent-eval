@@ -8,7 +8,11 @@ A small benchmark that checks whether a browser agent actually completes a shopp
 
 ## Check Playwright HAR replay
 
+[![HAR Replay Check in Chrome](https://github.com/ingijy/browser-agent-eval/actions/workflows/har-replay-check.yml/badge.svg?branch=main)](https://github.com/ingijy/browser-agent-eval/actions/workflows/har-replay-check.yml)
+
 [HAR Replay Check](tools/har-replay-check) is a standalone MIT-licensed tool for testing recorded network fixtures. In the [shopping example](tools/har-replay-check/study/README.md#what-this-changes-in-an-evaluation), a simulated HTTP cart returns the wrong state even though every response is HTTP 200. One phase change restores both verdicts. The original local-storage benchmark runs unchanged.
+
+The [first Chrome run](https://github.com/ingijy/browser-agent-eval/actions/runs/49142981322) reproduced a false pass and a false failure on synthetic carts. The phased version returned the expected verdict in both orders. [Run the browser check locally](tools/har-replay-check#browser-integration-check) with Playwright.
 
 Try the [before and after examples](tools/har-replay-check#try-it) or read the [71-file study](tools/har-replay-check/study/README.md). [中文说明](tools/har-replay-check/README.zh-CN.md)
 
