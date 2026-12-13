@@ -37,9 +37,13 @@ node cli.mjs --last-header X-Test-Phase cart.har
 - `changed` 表示两条响应的状态码、正文或重定向目标有差异。`equivalent` 表示虽选中了另一条记录，但在比较范围内结果一致。
 - `pending` 表示选中了状态为 −1 的响应，Playwright 1.62.1 会让请求保持等待。`incomplete` 表示原始记录未完成，回放却选中了已完成响应。
 - `first` 表示第一跳，`selected` 表示最终选中的记录。`absentText` 提示有缺失的正文按空字节处理。无法读取的外部附件标成 `external`。
-- 退出码 0 表示未发现会触发失败的结果，仍需留意 `incomplete`。退出码 1 表示存在响应变化、悬停或重定向问题。退出码 2 表示输入错误或缺少可检查的数据，在多个文件中优先级最高。
+- 退出码 0 表示未发现会触发失败的结果，仍需留意 `incomplete`。退出码 1 表示存在响应变化、悬停或重定向问题。退出码 2 表示输入错误或缺少可检查的数据，在多个文件中优先级最高。0.1.1 版修正了缺失正文导致的误报。若响应标注的内容长度大于零却未录到正文，或 POST 只留下表单参数，工具会指出证据缺失。
 
 只支持纯 JSON HAR，建议录制时使用 `updateContent: 'embed'`。命令行上限为每份 64 MiB，页面上限为 32 MiB。检查器不会上传数据、打开附件或访问录制的网址。报告省略网址、文件名、请求头和正文。提交反馈请用虚构例子，不要公开原始 HAR。
+
+## 可选的浏览器测试
+
+在仓库根目录用 Node.js 24 运行 `npm ci --ignore-scripts` 和 `npx playwright install chromium`。进入工具目录后运行 `npm run check:browser`。测试使用虚构的网店数据，覆盖页面导入导出、旧响应造成的两种误判以及修正后的结果。已安装 Google Chrome 时可设置环境变量 `BROWSER_CHANNEL=chrome`，跳过浏览器下载。
 
 ## 判断该怎么改
 

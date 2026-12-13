@@ -26,7 +26,7 @@ function explain(r) {
   if (r.differences.includes('body')) evidence.push(t('Different bytes', '响应内容不同'));
   if (r.differences.includes('location')) evidence.push(t('Different Location', '跳转地址不同'));
   if (r.differences.includes('status')) evidence.push(t('Different status', '状态码不同'));
-  if (r.absentText) evidence.push(t('Absent text treated as empty', '缺失的正文按空内容处理'));
+  if (r.absentText && r.kind !== 'omitted') evidence.push(t('Absent text treated as empty', '缺失的正文按空内容处理'));
   if (r.kind === 'incomplete') evidence.push(t('Unfinished source', '原录制没有完成'));
   if (r.kind === 'pending') evidence.push(t('Selected status −1', '选中状态为 −1'));
   if (r.kind === 'redirect') evidence.push(t('First hop #', '首跳 #') + r.first);

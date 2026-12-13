@@ -39,6 +39,7 @@ export async function verify(har, options = {}, label = 'fixture', onFulfilled) 
     assert.ok(harId, 'Playwright could not open fixture');
     for (const prediction of original.results) {
       const { id, kind, selected } = prediction;
+      assert.notEqual(kind, 'omitted', 'Do not count unobserved bytes as a verified replay.');
       const q = entries[id - 1].request;
       let headers = q.headers;
       if (options.lastHeader) {

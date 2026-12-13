@@ -46,10 +46,14 @@ function compile(har) {
       validHeaders(r.headers), 'Invalid response at #' + id);
     // Null = unresolved bytes. Undefined = no POST payload object was recorded.
     const post = q.method === 'POST' && q.postData != null ? decode(q.postData, id) : undefined;
+    // A form field list cannot recover the incoming POST byte sequence.
+    // Keep the stored candidate as-is, because Playwright still scores it.
+    const postOmitted = q.method === 'POST' && post !== null && q.postData?.text === undefined &&
+      (q.bodySize > 0 || (Array.isArray(q.postData?.params) && q.postData.params.length > 0));
     const body = decode(r.content, id);
     const location = REDIRECTS.has(r.status) ? header(r.headers, 'location') : undefined;
     return { id, url: q.url, method: q.method, headers: q.headers, keys: q.headers.map(pair),
-      post, body, status: r.status, location, absent: body !== null && r.content.text === undefined,
+      post, postOmitted, body, status: r.status, location, absent: body !== null && r.content.text === undefined,
       omitted: body !== null &&
         r.content.text === undefined && r.content.size > 0 && q.method !== 'HEAD' };
   });
@@ -128,15 +132,15 @@ function describe(source, { first, final, problem }) {
     if (source.location !== pick.location) differences.push('location');
     // Redirect bodies are not fulfilled by a non-navigation HAR lookup.
     if (source.location === undefined && pick.location === undefined &&
-        source.body && pick.body && !identical(source.body, pick.body)) differences.push('body');
+        !source.omitted && !pick.omitted && source.body && pick.body && !identical(source.body, pick.body)) differences.push('body');
   }
   let kind;
   if (problem) kind = problem;
   else if (final.body === null || source.body === null || source.post === null) kind = 'external';
+  else if (final.omitted || source.omitted) kind = 'omitted';
   else if (final.status === -1) kind = 'pending';
   else if (source.status === -1) kind = 'incomplete';
   else if (differences.length) kind = 'changed';
-  else if (final.omitted || source.omitted) kind = 'omitted';
   else if (source.location !== undefined) kind = 'redirect';
   else kind = pick.id === source.id ? 'same' : 'equivalent';
   return {
@@ -173,6 +177,8 @@ function evaluate(rows, probes) {
   const cache = new Map();
   return rows.map((row, i) => {
     const probe = probes[i];
+    // Unknown incoming bytes must not share the cache entry of an empty POST.
+    if (probe.postOmitted) return describe(row, { first: {}, problem: 'omitted' });
     const key = signature(probe);
     probe.signature = key;
     if (!cache.has(key)) cache.set(key, resolve(probe, lookup));
@@ -188,7 +194,7 @@ function partition(rows, probes) {
   let lastCut = 0;
   for (const row of rows) {
     if (row.status === -1 || row.location !== undefined || row.body === null ||
-        row.omitted || row.post === null) continue;
+        row.omitted || row.postOmitted || row.post === null) continue;
     const probe = probes[row.id - 1];
     const key = probe.signature;
     const previous = seen.get(key);

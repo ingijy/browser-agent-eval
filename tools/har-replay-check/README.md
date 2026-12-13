@@ -56,7 +56,7 @@ node cli.mjs --last-header X-Test-Phase cart.har
 
 The CLI numbers files and entries from 1. The JSON report includes `first` (first selected entry), `selected` (terminal entry), first-hop header score, tie count, differences and a simulated phase plan. Identifiers, URL strings, header fields, payloads and file paths are excluded. Totals and row order can still convey information. Review reports before sharing.
 
-To install a local command, run `npm pack` here and install the resulting archive with `npm install --save-dev ./har-replay-check-0.1.0.tgz` in a consuming project. The distribution is available from this source directory. No registry account is required. The archive contains the CLI, matcher, two samples and viewer builder. The full study and test suite live in the checkout.
+To install a local command, run `npm pack` here and install the resulting archive with `npm install --save-dev ./har-replay-check-0.1.1.tgz` in a consuming project. The distribution is available from this source directory. No registry account is required. The archive contains the CLI, matcher, two samples and viewer builder. The full study and test suite live in the checkout.
 
 For a GitHub Actions job that already checks out this tool and has Node.js 20.12+ available, a fixture check can be as small as this step.
 
@@ -69,11 +69,11 @@ Adapt the fixture path to your repository. The command exits 1 for the deliberat
 
 ## Read a finding
 
-- **changed** means first-hop status, direct body bytes or redirect Location differ. Responses with the same status can still differ. Missing inline text is interpreted as empty for matching and flagged by `absentText`.
+- **changed** means first-hop status, direct body bytes or redirect Location differ. Responses with the same status can still differ. When inline text is missing, `absentText` records that fact. A positive response size without text is treated as omitted evidence, except on HEAD. Without a positive size the matcher models absent text as empty.
 - **same / equivalent** means the request selected itself, or selected a different row with the same measured outcome. Other response headers, cookies and timing are outside the comparison.
 - **pending** means the selected response has status −1. Playwright 1.62.1 leaves the route pending. **incomplete** means an unfinished source row instead selects a completed response.
 - **redirect** means the chain resolved. Compare the terminal entry in the report. **cycle**, **missing** and **bad-location** identify a broken chain.
-- **external / omitted** means some bytes are unavailable. Use plain embedded JSON. The tool never opens sidecars or decompresses archives. The CLI accepts up to 64 MiB per file and the viewer accepts 32 MiB.
+- **external / omitted** means some bytes are unavailable. This includes incoming POSTs with form fields or a positive body size but no raw text. A list of form fields cannot reconstruct the exact request bytes. Missing evidence takes precedence over a body difference. Use plain embedded JSON. The tool never opens sidecars or decompresses archives. The CLI accepts up to 64 MiB per file and the viewer accepts 32 MiB.
 
 Playwright [matches method and URL strictly](https://playwright.dev/docs/mock#replaying-from-har). Its [implementation](https://github.com/microsoft/playwright/blob/v1.62.1/packages/playwright-core/src/server/harBackend.ts) checks POST bytes when both sides provide a body, with a multipart boundary exception. PUT and PATCH payloads do not disambiguate entries. A candidate gets one point per matching recorded header occurrence. Equal scores preserve file order. Matches are reusable.
 
@@ -85,6 +85,12 @@ Playwright [matches method and URL strictly](https://playwright.dev/docs/mock#re
 4. Re-record and run the real browser test. Confirm the state **after** the mutation. A fresh 200 alone proves very little.
 
 The [phase algorithm](study/README.md#when-is-the-phase-count-minimal) minimizes splits for indistinguishable completed inputs in file order. Header weighting, concurrent requests, redirects and unfinished recordings can still interfere. No source fixture is rewritten.
+
+## Browser integration check
+
+Run from this directory inside a checkout with the parent dependencies installed. With Node 24, run `npm ci --ignore-scripts` at the repository root, then `npx playwright install chromium`. From this directory, run `npm run check:browser`. To use an installed Google Chrome instead of downloading a browser, set `BROWSER_CHANNEL=chrome` before running the check.
+
+[The optional browser suite](study/browser.mjs) opens the generated file, imports a fictional recording, checks the JSON download, and uses `page.routeFromHAR` on a synthetic shop. It checks actual response bodies and sends the resulting cart through the parent verifier in both orders. No sampled third-party site or recorded URL is needed. A passing browser check does not establish behavior in another application.
 
 ## Evidence and limits
 

@@ -30,7 +30,7 @@ function print(file, report) {
     console.log('  #' + r.id + ' ' + r.method + ' ' + r.kind + ' | ' + selected +
       ' | ' + r.recorded + ' -> ' + (r.status ?? '?') +
       (r.ties > 1 ? ' | ' + r.ties + '-way tie' : '') + why +
-      (r.absentText ? ' | absent text counted as empty' : ''));
+      (r.absentText && r.kind !== 'omitted' ? ' | absent text counted as empty' : ''));
   }
   if (report.plan) {
     const plan = report.plan;
@@ -39,6 +39,7 @@ function print(file, report) {
       plan.pendingAfter + ' pending selections. Check concurrent requests manually.');
   }
   if (report.counts.pending) console.log('  Review status -1 and close the recording after expected responses finish.');
+  if (report.counts.omitted) console.log('  Missing body bytes. Record with embedded request and response content.');
   if (report.counts.external) console.log('  Export embedded content. Attached files are never opened.');
 }
 

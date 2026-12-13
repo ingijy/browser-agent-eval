@@ -1,6 +1,6 @@
 {
   "name": "har-replay-check",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check whether Playwright HAR replay can reproduce the responses in a recorded sequence.",
   "type": "module",
   "license": "MIT",
@@ -9,7 +9,8 @@
   "exports": "./audit.mjs",
   "files": ["audit.mjs", "cli.mjs", "examples/cart.har", "examples/cart-phased.har", "viewer", "README.zh-CN.md", "CHANGELOG.md"],
   "scripts": {
-    "test": "node --test test/audit.test.mjs test/cli.test.mjs test/partition.test.mjs test/viewer.test.mjs",
+    "test": "node --test test/audit.test.mjs test/cli.test.mjs test/partition.test.mjs test/missing.test.mjs test/viewer.test.mjs",
+    "check:browser": "node study/browser.mjs",
     "check:engine": "node study/conformance.mjs",
     "build:viewer": "node viewer/build.mjs"
   },
