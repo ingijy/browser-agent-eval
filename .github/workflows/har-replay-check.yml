@@ -42,3 +42,25 @@ jobs:
       - name: Compare generated inputs with Playwright
         working-directory: tools/har-replay-check
         run: npm run check:engine
+
+  advanced-har:
+    name: Test the standalone adapter and upstream patch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check rotation in Chrome and test live demos on patch changes
+        working-directory: tools/har-replay-check/integrations/advanced-har
+        run: |
+          if git diff --quiet HEAD^ HEAD -- round-robin.patch; then
+            bash verify.sh
+          else
+            bash verify.sh --full
+          fi

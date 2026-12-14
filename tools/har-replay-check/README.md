@@ -11,6 +11,8 @@ A cart is empty, then a user adds an item. Both reads return HTTP 200. If the re
 
 These selections were [checked with Playwright's own HAR backend](study/conformance-results.json). In a [simulated HTTP cart](examples/benchmark.mjs) using this repository's verifier, stale data produced a false pass in one order and a false failure in the reverse order. The parent storefront itself uses local storage.
 
+For repeated polls that should cycle in order, try the [optional playwright-advanced-har adapter](integrations/advanced-har/README.md). It runs against the unmodified 1.4.1 library. Check for missing bodies before choosing a replay strategy.
+
 ## Try it
 
 From a fresh checkout, no install or browser download is needed for the CLI.
