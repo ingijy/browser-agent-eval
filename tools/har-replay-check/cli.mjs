@@ -30,6 +30,7 @@ function print(file, report) {
     console.log('  #' + r.id + ' ' + r.method + ' ' + r.kind + ' | ' + selected +
       ' | ' + r.recorded + ' -> ' + (r.status ?? '?') +
       (r.ties > 1 ? ' | ' + r.ties + '-way tie' : '') + why +
+      (r.missingAt ? ' | missing bytes at ' + r.missingAt.map(n => '#' + n).join(', ') : '') +
       (r.absentText && r.kind !== 'omitted' ? ' | absent text counted as empty' : ''));
   }
   if (report.plan) {
@@ -39,7 +40,7 @@ function print(file, report) {
       plan.pendingAfter + ' pending selections. Check concurrent requests manually.');
   }
   if (report.counts.pending) console.log('  Review status -1 and close the recording after expected responses finish.');
-  if (report.counts.omitted) console.log('  Missing body bytes. Record with embedded request and response content.');
+  if (report.counts.omitted) console.log('  Missing body bytes. Embed content and wait for downloads to finish before closing the recording.');
   if (report.counts.external) console.log('  Export embedded content. Attached files are never opened.');
 }
 

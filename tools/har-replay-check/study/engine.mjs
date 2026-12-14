@@ -31,7 +31,7 @@ export async function verify(har, options = {}, label = 'fixture', onFulfilled) 
     e.response.headers.push({ name: marker, value: String(i + 1) });
   });
   const dir = await mkdtemp(join(tmpdir(), 'har-check-'));
-  let harId;
+  let harId, omitted = 0;
   try {
     const file = join(dir, 'input.har');
     await writeFile(file, JSON.stringify(marked), { mode: 0o600 });
@@ -39,7 +39,8 @@ export async function verify(har, options = {}, label = 'fixture', onFulfilled) 
     assert.ok(harId, 'Playwright could not open fixture');
     for (const prediction of original.results) {
       const { id, kind, selected } = prediction;
-      assert.notEqual(kind, 'omitted', 'Do not count unobserved bytes as a verified replay.');
+      // A missing payload cannot verify equality, even if the engine serves zero bytes.
+      if (kind === 'omitted') { omitted++; continue; }
       const q = entries[id - 1].request;
       let headers = q.headers;
       if (options.lastHeader) {
@@ -74,7 +75,7 @@ export async function verify(har, options = {}, label = 'fixture', onFulfilled) 
     try { if (harId) await engine.harClose({ harId }); }
     finally { await rm(dir, { force: true, recursive: true }); }
   }
-  return { report: original, checked: entries.length, skipped: 0 };
+  return { report: original, checked: entries.length - omitted, skipped: 0, omitted };
 }
 
 // Independent implementation of the planned phase marker, applied in memory.

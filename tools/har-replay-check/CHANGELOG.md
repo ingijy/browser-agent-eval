@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 · 2026-12-14
+
+- Detect missing unencoded bodies when the decoded size is unknown and a positive Content-Length or wire size is recorded. Skip bodyless responses and avoid inferring decoded size from compressed bytes.
+- Point to the missing rows in JSON, the CLI and the bilingual viewer. Differentiate the number of affected lookups from the number of incomplete recordings.
+- Reclassify two lookups in the published study as unverified. Keep 630 comparisons per scenario and publish the updated observations.
+
 ## 0.1.1 · 2026-12-14
 
 - Fix order-dependent classification for unavailable response bytes. A missing positive-size body now yields exit 2 in either row order, without a fabricated body difference.

@@ -17,17 +17,19 @@ We selected four projects with public HAR tests or examples and used the .har fi
 | [Playwright](https://github.com/microsoft/playwright/tree/dcbcc870499b8c4f05da35d9a52cc9c930cc5b7a/tests/assets) | 3 | 9 | 8 | 0 | 0 | 0 |
 | [playwright-advanced-har](https://github.com/NoamGaash/playwright-advanced-har/tree/514fb93cb4ebc78d487a7edb68160ee3d1b5c6ac/tests/har) | 5 | 8 | 7 | 3 | 3 | 0 |
 | [Geotrek-rando-widget](https://github.com/GeotrekCE/Geotrek-rando-widget/tree/378c25f2b1f0e2aea334a2cd5e0ac723ca9fb396/hars) | 6 | 148 | 148 | 0 | 0 | 0 |
-| [NDLA editorial frontend](https://github.com/NDLANO/editorial-frontend/tree/f9fb5e039baf4883da058659e342dc8719c2b684/e2e/apiMocks) | 57 | 469 | 469 | 7 | 3 | 15 |
-| **Total** | **71** | **634** | **632** | **10** | **6** | **15** |
+| [NDLA editorial frontend](https://github.com/NDLANO/editorial-frontend/tree/f9fb5e039baf4883da058659e342dc8719c2b684/e2e/apiMocks) | 57 | 469 | 467 | 7 | 3 | 15 |
+| **Total** | **71** | **634** | **630** | **10** | **6** | **15** |
 
-¹ The same 15 probes selected a pending response in both scenarios. A separate 15 unfinished source entries selected completed responses in each scenario. A −1 result can be intentional, including shutdown during polling.
+¹ The same 15 probes selected a pending response in both scenarios. A further 14 unfinished source entries selected completed responses with available bytes in each scenario. A −1 result can be intentional, including shutdown during polling.
 
 - **Recorded** uses each entry's exact request URL, method, recorded headers and available request body. The entire original file remains eligible for every request. No row is consumed.
 - **Last checkpoint** retains only the last occurrence of the incoming `X-Playwright-Checkpoint` header, case-insensitively. It changes 430 of 634 probes. All candidate headers stay intact. This tests sensitivity to duplicate fields. Actual browser headers were not observed.
 - **Changed** counts a different direct response status or bytes, or a different first-hop redirect target. Differences in timing and other headers are out of scope. In fixture 71, entry 20 has no inline text and is treated as empty. That comparison describes stored bytes only.
 - **Compared** excludes two single-entry files with external bodies, IDs 1 and 8. The engine adapter skips the entire file when it sees an external content reference. It never tries to load an attached path.
 
-For each scenario all **632** comparable terminal selections, status codes and response bodies matched the real Playwright 1.62.1 backend. These are repeated lookups on the same fixtures. They are not independent observations, a general accuracy estimate, adoption by those projects, or evidence that any upstream CI run failed. Three changed probes belong to a library demonstrating custom matchers intentionally.
+As of 0.1.2, two more lookups are excluded from the comparison. In fixture 59, entry 22 declares a positive Content-Length on a 206 response but has no recorded text. Both requests 22 and 26 select it. Earlier versions compared empty bytes for these two lookups. They now report `omitted`. The 10 and 6 changed counts are unaffected.
+
+For each scenario all **630** comparable terminal selections, status codes and response bodies matched the real Playwright 1.62.1 backend. These are repeated lookups on the same fixtures. They are not independent observations, a general accuracy estimate, adoption by those projects, or evidence that any upstream CI run failed. Three changed probes belong to a library demonstrating custom matchers intentionally.
 
 ## One reproducible case
 

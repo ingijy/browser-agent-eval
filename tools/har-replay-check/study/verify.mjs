@@ -28,11 +28,14 @@ for (const options of [{}, { lastHeader: 'x-playwright-checkpoint' }]) {
     }
     const changed = report.results.filter(r => r.kind === 'changed');
     const pending = report.results.filter(r => r.kind === 'pending');
-    if (changed.length || pending.length) total.observations.push({
+    const omitted = report.results.filter(r => r.kind === 'omitted');
+    if (changed.length || pending.length || omitted.length) total.observations.push({
+      ...(omitted.length ? { omitted: omitted.map(r=>({ from:r.id, missingAt:r.missingAt })) } : {}),
       fixture: item.id, changed: changed.map(r => ({ from: r.id, to: r.first, fields: r.differences })),
       pending: pending.map(r => r.id), plan: report.plan
     });
   }
+  assert.equal(total.checked + total.external + (total.counts.omitted || 0), total.entries);
   output[options.lastHeader ? 'lastCheckpoint' : 'recorded'] = total;
 }
 console.log(JSON.stringify(output, null, 2));

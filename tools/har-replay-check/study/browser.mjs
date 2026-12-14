@@ -45,6 +45,21 @@ async function exerciseViewer(context, directory) {
     const bytes = await readFile(await download.path(), 'utf8');
     assert.ok(!bytes.includes(secret));
     assert.deepEqual(JSON.parse(bytes), audit(example));
+    const partial = structuredClone(example.log.entries[0]);
+    partial.response.content = { size:-1 };
+    partial.response.headers = [{name:'Content-Length',value:'2'}];
+    const complete = structuredClone(partial);
+    complete.response.content.text = '[]';
+    await page.locator('#file').setInputFiles({
+      name:'partial.har', mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify({log:{entries:[partial,complete]}}))
+    });
+    await page.getByText('1 条记录缺少正文，影响 2 次匹配。', {exact:true}).waitFor();
+    assert.equal(await page.locator('#n1').textContent(), '0');
+    await page.locator('#lang').click();
+    await page.getByText('1 missing body · 2 affected lookups', {exact:true}).waitFor();
+    assert.equal(await page.getByText(/Missing bytes at #1/).count(), 2);
+    console.log('Viewer verified one incomplete recording affecting two lookups in both languages.');
     assert.deepEqual(errors, []);
     console.log('Viewer passed: filter, phase example, Chinese UI, mobile width, local import and JSON export.');
   } finally { await page.close(); }

@@ -49,3 +49,12 @@ test('viewer pagination, input errors and local-file privacy', async () => {
   assert.equal(n.n0.textContent,42);
   assert.equal(JSON.stringify(n).includes(secret),false);
 });
+
+test('report affected lookups separately from the number of missing recordings', async () => {
+  const { nodes:n,load } = launch();
+  const absent = row({size:-1},{responseHeaders:[{name:'content-length',value:'2'}]});
+  await load(JSON.stringify(fixture(absent, row('[]'))));
+  assert.match(n.hint.textContent,/1 missing body.*2 affected lookups/);
+  n.lang.onclick();
+  assert.match(n.hint.textContent,/1 条记录缺少正文，影响 2 次匹配/);
+});

@@ -46,9 +46,11 @@ for (const status of [301,302,303,307,308]) {
 let checked = 0, phaseChecks = 0;
 for (const [i, data] of builders.entries()) {
   const { report, checked: n } = await verify(data, {}, 'generated ' + i);
+  assert.equal(n, data.log.entries.length, 'all synthetic bodies must be checked');
   checked += n;
   if (report.plan) {
     const after = await verify(phaseFixture(data, report.plan), {}, 'phased ' + i);
+    assert.equal(after.checked, data.log.entries.length);
     phaseChecks += after.checked;
     assert.deepEqual(after.report.results.filter(r => r.recorded !== -1 &&
       !['same','equivalent','redirect'].includes(r.kind)).map(r => r.id), report.plan.remainingCompleted);

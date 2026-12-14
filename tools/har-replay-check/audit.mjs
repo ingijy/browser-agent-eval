@@ -35,6 +35,22 @@ function decode(content, id) {
   catch { throw new InputError('Invalid base64 at #' + id); }
 }
 
+// A minimal HAR often leaves both size fields at -1. A positive wire length
+// is only evidence of a missing decoded body for an unencoded response.
+function missingResponse(method, r) {
+  if (r.content.text !== undefined || method === 'HEAD' || r.status < 200 ||
+      [204, 205, 304].includes(r.status) || (method === 'CONNECT' && r.status < 300)) return false;
+  if (r.content.size > 0) return true;
+  if (r.content.size === 0 || r.headers.some(h => {
+    const key = h.name.toLowerCase();
+    return key === 'transfer-encoding' ||
+      (key === 'content-encoding' && h.value.trim().toLowerCase() !== 'identity');
+  })) return false;
+  if (r.bodySize > 0) return true;
+  const length = header(r.headers, 'content-length')?.trim() ?? '';
+  return /^[0-9]+$/.test(length) && /[1-9]/.test(length);
+}
+
 function compile(har) {
   const entries = har?.log?.entries;
   validate(Array.isArray(entries) && entries.length, 'No entries in log.entries.');
@@ -54,8 +70,7 @@ function compile(har) {
     const location = REDIRECTS.has(r.status) ? header(r.headers, 'location') : undefined;
     return { id, url: q.url, method: q.method, headers: q.headers, keys: q.headers.map(pair),
       post, postOmitted, body, status: r.status, location, absent: body !== null && r.content.text === undefined,
-      omitted: body !== null &&
-        r.content.text === undefined && r.content.size > 0 && q.method !== 'HEAD' };
+      omitted: body !== null && missingResponse(q.method, r) };
   });
 }
 
@@ -143,7 +158,12 @@ function describe(source, { first, final, problem }) {
   else if (differences.length) kind = 'changed';
   else if (source.location !== undefined) kind = 'redirect';
   else kind = pick.id === source.id ? 'same' : 'equivalent';
+  const missingAt = kind === 'omitted' ? [...new Set([
+    ...(source.postOmitted || source.omitted ? [source.id] : []),
+    ...(final?.omitted ? [final.id] : [])
+  ])] : null;
   return {
+    ...(missingAt ? { missingAt } : {}),
     id: source.id, method: METHODS.has(source.method) ? source.method : 'OTHER',
     recorded: source.status, first: pick?.id ?? null, selected: final?.id ?? null,
     status: final?.status ?? null, score: first.score ?? null, ties: first.ties ?? 0,

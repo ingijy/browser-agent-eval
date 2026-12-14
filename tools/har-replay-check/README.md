@@ -56,7 +56,7 @@ node cli.mjs --last-header X-Test-Phase cart.har
 
 The CLI numbers files and entries from 1. The JSON report includes `first` (first selected entry), `selected` (terminal entry), first-hop header score, tie count, differences and a simulated phase plan. Identifiers, URL strings, header fields, payloads and file paths are excluded. Totals and row order can still convey information. Review reports before sharing.
 
-To install a local command, run `npm pack` here and install the resulting archive with `npm install --save-dev ./har-replay-check-0.1.1.tgz` in a consuming project. The distribution is available from this source directory. No registry account is required. The archive contains the CLI, matcher, two samples and viewer builder. The full study and test suite live in the checkout.
+To install a local command, run `npm pack` here and install the resulting archive with `npm install --save-dev ./har-replay-check-0.1.2.tgz` in a consuming project. The distribution is available from this source directory. No registry account is required. The archive contains the CLI, matcher, two samples and viewer builder. The full study and test suite live in the checkout.
 
 For a GitHub Actions job that already checks out this tool and has Node.js 20.12+ available, a fixture check can be as small as this step.
 
@@ -69,11 +69,11 @@ Adapt the fixture path to your repository. The command exits 1 for the deliberat
 
 ## Read a finding
 
-- **changed** means first-hop status, direct body bytes or redirect Location differ. Responses with the same status can still differ. When inline text is missing, `absentText` records that fact. A positive response size without text is treated as omitted evidence, except on HEAD. Without a positive size the matcher models absent text as empty.
+- **changed** means first-hop status, direct body bytes or redirect Location differ. Responses with the same status can still differ. When inline text is missing, `absentText` records that fact. When a response can carry a body and its decoded size is positive, missing text means missing evidence. If the size is unknown, a positive bodySize or Content-Length on an unencoded response also signals missing bytes. This fallback does not apply to compressed or transfer-encoded data. Without that evidence, the model uses zero bytes for absent text.
 - **same / equivalent** means the request selected itself, or selected a different row with the same measured outcome. Other response headers, cookies and timing are outside the comparison.
 - **pending** means the selected response has status −1. Playwright 1.62.1 leaves the route pending. **incomplete** means an unfinished source row instead selects a completed response.
 - **redirect** means the chain resolved. Compare the terminal entry in the report. **cycle**, **missing** and **bad-location** identify a broken chain.
-- **external / omitted** means some bytes are unavailable. This includes incoming POSTs with form fields or a positive body size but no raw text. A list of form fields cannot reconstruct the exact request bytes. Missing evidence takes precedence over a body difference. Use plain embedded JSON. The tool never opens sidecars or decompresses archives. The CLI accepts up to 64 MiB per file and the viewer accepts 32 MiB.
+- **external / omitted** means some bytes are unavailable. This includes incoming POSTs with form fields or a positive body size but no raw text. A list of form fields cannot reconstruct the exact request bytes. Missing evidence takes precedence over a body difference. `missingAt` lists the original row numbers to inspect. Three incomplete rows can affect six lookups if earlier matches hide later complete entries. Check for a complete copy with the same request and expected response before changing the order. When re-recording, wait for response bodies to finish downloading. Use plain embedded JSON. The tool never opens sidecars or decompresses archives. The CLI accepts up to 64 MiB per file and the viewer accepts 32 MiB.
 
 Playwright [matches method and URL strictly](https://playwright.dev/docs/mock#replaying-from-har). Its [implementation](https://github.com/microsoft/playwright/blob/v1.62.1/packages/playwright-core/src/server/harBackend.ts) checks POST bytes when both sides provide a body, with a multipart boundary exception. PUT and PATCH payloads do not disambiguate entries. A candidate gets one point per matching recorded header occurrence. Equal scores preserve file order. Matches are reusable.
 
@@ -94,7 +94,7 @@ Run from this directory inside a checkout with the parent dependencies installed
 
 ## Evidence and limits
 
-In a [pinned convenience sample](study/README.md) of 71 HAR files, two rows required external data. For the other 632 requests, selected entry, status and body agreed with Playwright 1.62.1 under each of two header assumptions. Ten responses changed in the original-header scenario. Six changed in the alternative. Several are intentional stress fixtures. The sample cannot establish a population error rate or a failing upstream test.
+In a [pinned convenience sample](study/README.md) of 71 HAR files, two rows required external data and two lookups depended on missing body bytes. For the other 630 requests, selected entry, status and body agreed with Playwright 1.62.1 under each of two header assumptions. Ten responses changed in the original-header scenario. Six changed in the alternative. Several are intentional stress fixtures. The sample cannot establish a population error rate or a failing upstream test.
 
 This is a model of non-navigation lookups under recorded headers. Real browsers can send different headers or bodies. Service workers, custom matching, navigation restarts and route fallback can change outcomes. Large groups of distinct requests at one endpoint can take quadratic time. Use a small test fixture. The CLI itself never contacts recorded sites.
 

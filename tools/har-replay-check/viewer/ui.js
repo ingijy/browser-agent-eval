@@ -30,6 +30,7 @@ function explain(r) {
   if (r.kind === 'incomplete') evidence.push(t('Unfinished source', '原录制没有完成'));
   if (r.kind === 'pending') evidence.push(t('Selected status −1', '选中状态为 −1'));
   if (r.kind === 'redirect') evidence.push(t('First hop #', '首跳 #') + r.first);
+  if (r.missingAt) evidence.push(t('Missing bytes at ', '缺失正文的记录 ')+r.missingAt.map(n=>'#'+n).join(', '));
   if (r.kind === 'external' || r.kind === 'omitted') evidence.push(t('Embed content to check', '请嵌入内容再检查'));
   if (['missing','bad-location','cycle'].includes(r.kind)) evidence.push(t('Check redirect path', '检查重定向路径'));
   return evidence.join(' · ') || t('Single match', '单条匹配');
@@ -102,6 +103,13 @@ function render() {
     put('hint',t('One phase change restores all three responses.', '一次阶段切换，三条响应全部恢复。'));
     put('action',t('The example sets X-Test-Phase to before for #1–3 and after for #4–6, both in the fixture and on replay. Each request now selects its own response.',
       '录制和回放时，第 1–3 条请求使用 X-Test-Phase 为 before，第 4–6 条使用 after。现在每条请求都能选中当时的响应。'));
+  } else if (counts.omitted) {
+    const ids = new Set(report.results.flatMap(r => r.missingAt || []));
+    put('hint', t(ids.size + (ids.size === 1 ? ' missing body' : ' missing bodies') +
+      ' · ' + counts.omitted + (counts.omitted === 1 ? ' affected lookup' : ' affected lookups'),
+      ids.size + ' 条记录缺少正文，影响 ' + counts.omitted + ' 次匹配。'));
+    put('action', t('Check these entries before changing replay order. Wait for downloads to finish when recording.',
+      '请先检查缺失正文的记录，再考虑调整回放顺序。重新录制时请等待响应下载完成。'));
   } else if (plan) {
     const list = plan.cuts.slice(0,10).map(c=>'#'+c.after).join(', ') + (plan.cuts.length>10?' …':'');
     put('hint',t('Try a new phase after ', '可尝试在这些记录后切换阶段 ')+list);

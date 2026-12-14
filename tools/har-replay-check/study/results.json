@@ -4,18 +4,19 @@
   "samples": 71,
   "recorded": {
     "entries": 634,
-    "checked": 632,
+    "checked": 630,
     "external": 2,
     "modifiedProbes": 0,
     "phasedChecks": 59,
     "counts": {
       "external": 2,
-      "same": 527,
+      "same": 526,
       "redirect": 3,
       "changed": 10,
       "equivalent": 62,
       "pending": 15,
-      "incomplete": 15
+      "incomplete": 14,
+      "omitted": 2
     },
     "repositories": {
       "microsoft/playwright": {
@@ -222,6 +223,20 @@
         "plan": null
       },
       {
+        "omitted": [
+          {
+            "from": 22,
+            "missingAt": [
+              22
+            ]
+          },
+          {
+            "from": 26,
+            "missingAt": [
+              22
+            ]
+          }
+        ],
         "fixture": 59,
         "changed": [],
         "pending": [
@@ -276,18 +291,19 @@
   },
   "lastCheckpoint": {
     "entries": 634,
-    "checked": 632,
+    "checked": 630,
     "external": 2,
     "modifiedProbes": 430,
     "phasedChecks": 59,
     "counts": {
       "external": 2,
-      "same": 540,
+      "same": 539,
       "redirect": 3,
       "changed": 6,
       "equivalent": 53,
       "pending": 15,
-      "incomplete": 15
+      "incomplete": 14,
+      "omitted": 2
     },
     "repositories": {
       "microsoft/playwright": {
@@ -463,6 +479,20 @@
         "plan": null
       },
       {
+        "omitted": [
+          {
+            "from": 22,
+            "missingAt": [
+              22
+            ]
+          },
+          {
+            "from": 26,
+            "missingAt": [
+              22
+            ]
+          }
+        ],
         "fixture": 59,
         "changed": [],
         "pending": [

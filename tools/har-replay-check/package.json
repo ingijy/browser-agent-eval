@@ -1,6 +1,6 @@
 {
   "name": "har-replay-check",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Check whether Playwright HAR replay can reproduce the responses in a recorded sequence.",
   "type": "module",
   "license": "MIT",
