@@ -1,5 +1,7 @@
 # HAR Replay Check
 
+> 此目录保留 0.1.2 版，用于复现购物评测。最新命令行工具、离线查看器和 GitHub Action 见[独立项目](https://github.com/ingijy/har-replay-check/blob/main/README.zh-CN.md)。
+
 **请求返回 200，拿到的却可能是旧数据。** 这个工具在本地检查 Playwright 的 HAR 录制文件，逐条说明回放可能选中哪条记录，以及哪些状态变化会消失。
 
 [English](README.md) · [公开样本与复现方法](study/README.md) · [反馈问题](CONTRIBUTING.md)

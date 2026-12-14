@@ -42,6 +42,10 @@ jobs:
       - name: Compare generated inputs with Playwright
         working-directory: tools/har-replay-check
         run: npm run check:engine
+      - name: Verify the phased cart with the standalone release
+        uses: ingijy/har-replay-check@26abc0156b5f9c279e84a811e285b53d3c779097 # v0.2.0
+        with:
+          files: tools/har-replay-check/examples/cart-phased.har
 
   advanced-har:
     name: Test the standalone adapter and upstream patch

@@ -1,5 +1,7 @@
 # HAR Replay Check
 
+> This directory preserves v0.1.2 for the shopping benchmark. For the latest CLI, GitHub Action and issue tracker, see the [standalone project](https://github.com/ingijy/har-replay-check).
+
 **Will Playwright replay the response you recorded?** An offline preflight for `routeFromHAR` fixtures. Zero runtime dependencies. Node.js 20.12+. [中文说明](README.zh-CN.md) · [Study and reproduction](study/README.md) · [Contribute](CONTRIBUTING.md)
 
 A cart is empty, then a user adds an item. Both reads return HTTP 200. If the requests look identical to the HAR matcher, both can replay the empty cart. This tool shows the winning row for every recorded request and tests where a phase change would help.
