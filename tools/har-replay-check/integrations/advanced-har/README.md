@@ -18,6 +18,8 @@ The alternative `round-robin.patch` is for [the library itself](https://github.c
 
 From this directory, run `bash verify.sh` on Linux with Git, Node 24, npm and Google Chrome installed. It fetches a pinned Git checkout into a temporary directory, installs the locked dependencies with lifecycle scripts off, then builds and lints the original and patched source. The browser tests run offline. The separate score check covers 4,096 combinations of scores and API flags, each with four draws.
 
-Use `bash verify.sh --full` to run the upstream suite as well. Its setup needs live demo services. Run this mode on a clean CI host. Neither mode publishes a package or touches your working tree.
+The verifier also compares all ten existing matcher tests before and after applying the patch. In offline Chrome, two TodoMVC tests can fail on a redirect and the empty HTTP 500 navigation can raise a browser error. The comparison requires the same outcomes on both builds, reports each failure and rejects any unexpected errors. All new tests must pass.
+
+Use `bash verify.sh --full` to install the locked Playwright Chromium headless shell into the temporary folder and run the full upstream suite with its original configuration. Its setup needs live demo services. Run this mode on a clean CI host. Neither mode publishes a package or touches your working tree.
 
 To decide when to use rotation, run [HAR Replay Check](../../README.md) first. Review the recorded requests and tied scores manually. The checker models Playwright's built-in lookup. A custom scorer may produce different matches.

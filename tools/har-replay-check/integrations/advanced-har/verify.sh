@@ -23,6 +23,17 @@ module.exports = defineConfig({
   use: { ...devices["Desktop Chrome"], channel: "chrome", offline: true, serviceWorkers: "block" }
 });
 CONFIG
+# The TodoMVC redirect goes to the network even with a fulfilled first hop.
+# Also, Chrome can reject navigation to a 500 page with an empty body.
+# Keep the original tests intact and compare their results on the same Chrome.
+compare_cases() {
+  local rc=0
+  PLAYWRIGHT_JSON_OUTPUT_NAME="$1.json" ./node_modules/.bin/playwright test \
+    --config=offline.config.cjs --reporter=json advancedMatchers.spec.ts customMatchers.spec.ts || rc=$?
+  node "$here/compare.cjs" "$1.json" "$rc" > "$1.results"
+  cat "$1.results"
+}
+compare_cases original
 mkdir -p node_modules/playwright-advanced-har
 npm pack --ignore-scripts --silent > package-name.txt
 tar -xzf "$(cat package-name.txt)" --strip-components=1 -C node_modules/playwright-advanced-har
@@ -39,13 +50,13 @@ npm run lint
 mv offline.config.cjs.tmp offline.config.cjs
 cp "$here/exhaustive.spec.ts" tests/
 echo "Patched library with offline browser tests"
-npm run test -- --config=offline.config.cjs roundRobin.spec.ts exhaustive.spec.ts advancedMatchers.spec.ts customMatchers.spec.ts
+npm run test -- --config=offline.config.cjs roundRobin.spec.ts exhaustive.spec.ts
+compare_cases patched
+diff -u original.results patched.results
 rm tests/exhaustive.spec.ts
 if [[ ${1:-} == --full ]]; then
   # The original setup records live demo sites. Run it only on request.
-  cat > full.config.ts <<'CONFIG'
-import config from "./playwright.config";
-export default { ...config, use: { ...config.use, channel: "chrome" } };
-CONFIG
-  npm run test -- --config=full.config.ts --reporter=line --workers=1
+  export PLAYWRIGHT_BROWSERS_PATH="$work/browsers"
+  ./node_modules/.bin/playwright install chromium --only-shell
+  npm run test -- --reporter=line --workers=1
 fi
