@@ -22,8 +22,9 @@ export function verify(task, cart, products) {
     if (!p) { reasons.push('unknown_product'); continue; }
     selected.push(p);
     if (p.category !== c.category) reasons.push('category_constraint_failed');
-    if (!Number.isFinite(p.price) || p.price > c.max_price) reasons.push('price_constraint_failed');
-    if (!Number.isFinite(p.rating) || p.rating < c.min_rating) reasons.push('rating_constraint_failed');
+    // Reject malformed catalog values as well as values that violate the task.
+    if (!Number.isFinite(p.price) || p.price < 0 || p.price > c.max_price) reasons.push('price_constraint_failed');
+    if (!Number.isFinite(p.rating) || p.rating < 0 || p.rating > 5 || p.rating < c.min_rating) reasons.push('rating_constraint_failed');
     if (p.delivery !== c.delivery) reasons.push('delivery_constraint_failed');
   }
   return { status: reasons.length ? 'FAIL' : 'PASS', reasons: [...new Set(reasons)], products: selected };
