@@ -81,7 +81,7 @@ test('duplicate catalog IDs fail closed instead of selecting the first record', 
 });
 
 test('missing or malformed catalog fails closed', () => {
-  for (const catalog of [null, {}, [null], [{ ...products[4], id: '' }]]) {
+  for (const catalog of [null, {}, [null], [{ ...products[4], id: '' }], [{ ...products[4], id: 'keyboard_01' }]]) {
     const result = verify(task, cart('product_05'), catalog);
     assert.equal(result.status, 'FAIL');
     assert.ok(result.reasons.includes('invalid_catalog'));
