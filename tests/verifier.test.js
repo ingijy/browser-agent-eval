@@ -69,3 +69,21 @@ test('verifier rejects catalog prices and ratings outside their valid domains', 
       ? 'price_constraint_failed' : 'rating_constraint_failed'));
   }
 });
+
+
+test('duplicate catalog IDs fail closed instead of selecting the first record', () => {
+  const valid = products.find(p => p.id === 'product_05');
+  const conflicting = { ...valid, price: 999 };
+  const result = verify(task, cart('product_05'), [...products, conflicting]);
+  assert.equal(result.status, 'FAIL');
+  assert.deepEqual(result.reasons, ['invalid_catalog']);
+  assert.deepEqual(result.products, []);
+});
+
+test('missing or malformed catalog fails closed', () => {
+  for (const catalog of [null, {}, [null], [{ ...products[4], id: '' }]]) {
+    const result = verify(task, cart('product_05'), catalog);
+    assert.equal(result.status, 'FAIL');
+    assert.ok(result.reasons.includes('invalid_catalog'));
+  }
+});
