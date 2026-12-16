@@ -10,6 +10,17 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'src/verifier.js'
+      - 'tests/**'
+      - 'tasks/keyboard_001.json'
+      - 'data/products.json'
+  pull_request:
+    paths:
+      - 'tools/har-replay-check/**'
+      - '.github/workflows/har-replay-check.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'src/verifier.js'
+      - 'tests/**'
       - 'tasks/keyboard_001.json'
       - 'data/products.json'
 
@@ -18,9 +29,9 @@ permissions:
 
 jobs:
   replay:
-    name: Verify fixtures and offline viewer in Chrome
+    name: Verify benchmark tests, fixtures and offline viewer in Chrome
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 12
     env:
       BROWSER_CHANNEL: chrome
     steps:
@@ -33,6 +44,10 @@ jobs:
           package-manager-cache: false
       - name: Install the locked Playwright dependency
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Run benchmark and verifier tests
+        run: npm test
       - name: Check the matcher and CLI
         working-directory: tools/har-replay-check
         run: npm test
