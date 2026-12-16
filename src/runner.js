@@ -40,7 +40,7 @@ export async function run({ args = process.argv.slice(2), createAgent = () => ne
           const entry = { step, timestamp: new Date().toISOString(), observation, reasoning_summary: null, action: null, target: null, arguments: null, result: null };
           trajectory.push(entry);
           try {
-            const taskInput = agentName === 'llm' ? { instruction: task.instruction } : { instruction: task.instruction, constraints: task.constraints };
+            const taskInput = { instruction: task.instruction, constraints: task.constraints };
             const decision = await agent.next({ task: structuredClone(taskInput), observation: structuredClone(observation), history: structuredClone(history), remaining_steps: maxSteps - step + 1 });
             Object.assign(entry, decision);
             entry.arguments = { target: structuredClone(decision.target) };

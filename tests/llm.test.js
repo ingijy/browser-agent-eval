@@ -15,12 +15,13 @@ test('transport sends instruction, current observation and history; strips hidde
   });
   const agent = new LLMAgent(adapter);
   const history = [{ action: 'add_to_cart', target: 'product_01', result: { view: 'detail' } }];
-  const decision = await agent.next({ task: { instruction: 'Find a keyboard.', success_conditions: 'PRIVATE_TEST_SENTINEL' },
+  const decision = await agent.next({ task: { instruction: 'Find a keyboard.', constraints: { category: 'mechanical_keyboard', max_price: 500, min_rating: 4.5, delivery: 'next_day' }, success_conditions: 'PRIVATE_TEST_SENTINEL' },
     observation: { view: 'cart', cart: [{ product_id: 'product_01', quantity: 1 }] }, history, remaining_steps: 10 });
   const sent = JSON.parse(request.body.messages[1].content);
   assert.deepEqual(sent.history, history);
   assert.equal(sent.observation.view, 'cart');
   assert.equal(sent.instruction, 'Find a keyboard.');
+  assert.deepEqual(sent.constraints, { category: 'mechanical_keyboard', max_price: 500, min_rating: 4.5, delivery: 'next_day' });
   assert.equal(request.url, 'https://example.invalid/v1/chat/completions');
   assert.equal(request.body.enable_thinking, false);
   assert.equal(request.body.response_format.type, 'json_object');
@@ -39,6 +40,10 @@ test('invalid actions cannot access JS, arbitrary URLs, invisible IDs, or wrong-
     { action: 'search', target: {} },
   ]) assert.throws(() => validateDecision({ ...d, reasoning_summary: 'test' }, observation), /invalid_llm_action/);
   assert.equal(validateDecision({ action: 'click_product', target: 'product_01', reasoning_summary: 'Check this candidate.' }, observation).action, 'click_product');
+  const constraints = { category: 'mechanical_keyboard', max_price: 500, min_rating: 4.5, delivery: 'next_day' };
+  assert.equal(validateDecision({ action: 'filter', target: constraints, reasoning_summary: 'Apply the task filters.' }, observation, constraints).action, 'filter');
+  assert.throws(() => validateDecision({ action: 'filter', target: { ...constraints, max_price: 999 }, reasoning_summary: 'Change the price.' }, observation, constraints), /invalid_llm_action/);
+  assert.throws(() => validateDecision({ action: 'filter', target: constraints, reasoning_summary: 'Wrong page.' }, { view: 'detail' }, constraints), /invalid_llm_action/);
 });
 
 test('missing credentials/model stop explicitly; provider failures never become baseline decisions', async () => {

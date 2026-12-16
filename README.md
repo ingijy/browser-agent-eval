@@ -39,7 +39,7 @@ The harness loads a task, starts a local storefront, and opens a fresh Playwrigh
 Observation → Model decision → Browser action → New observation → …
 ```
 
-At every step, the LLM receives the instruction, current DOM observation, previous actions/results, and remaining step budget. It chooses one action; Playwright executes it and reads the next observation. There is no prescribed sequence, including the first action.
+At every step, the LLM receives the instruction, the same structured task constraints as the scripted baseline, the current DOM observation, previous actions/results, and remaining step budget. It chooses one action; Playwright executes it and reads the next observation. There is no prescribed sequence, including the first action.
 
 The model does not receive the catalog file, structured success conditions, or expected product IDs. It can open/search the catalog, inspect products, add/remove cart items, navigate, and finish. Actions are restricted to available controls and visible products. `finish` requests termination; it cannot award PASS. API errors and invalid decisions stop explicitly, with no fallback to a script.
 
@@ -48,12 +48,12 @@ The model does not receive the catalog file, structured success conditions, or e
 | | Scripted baseline | LLM agent |
 | --- | --- | --- |
 | Decision logic | Predetermined stages and rules | A real model request at each step |
-| Input | DOM + structured public constraints | DOM + natural-language instruction + history |
+| Input | Instruction + structured task constraints + DOM/history | The same instruction + structured task constraints + DOM/history |
 | Typical behavior | Search, filter, inspect, add, finish | Next action selected dynamically |
 | Entry point | `npm run eval` | `npm run eval:llm` |
 | API key | Not required | Required |
 
-Both share the browser executor, recorder, and verifier. The baseline additionally has a filter action, so these interfaces are **not a controlled apples-to-apples model comparison**.
+Both agents now receive the same task constraints and have the same available action set, including `filter`. The scripted baseline still follows predetermined logic while the LLM makes model-generated decisions; this removes an interface asymmetry but does not turn four fixed synthetic tasks into a general model benchmark.
 
 ## Example Task
 
@@ -192,7 +192,7 @@ Generated `runs/`, dependencies, `.env`, logs, and an unrelated local calculator
 - Observations are structured DOM data. Semantic actions simplify control; screenshots are evidence, not model input.
 - Real models can choose invalid actions; validation stops such runs without an automatic retry. The latest live attempt shows this limitation.
 - The environment omits accounts, inventory changes, checkout, and payments. Same-process adapters and localStorage are not an adversarial security boundary.
-- Baseline and LLM receive different affordances; no comparative performance claim is made. Cross-platform installation has not been independently validated.
+- The baseline is a fixed scripted policy and the LLM is model-driven; results on four fixed synthetic tasks are not a general model ranking or a success-rate estimate. Cross-platform installation has not been independently validated.
 
 ## Possible Extensions
 
