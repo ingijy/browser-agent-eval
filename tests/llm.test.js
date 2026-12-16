@@ -20,7 +20,8 @@ test('transport sends instruction, current observation and history; strips hidde
   const sent = JSON.parse(request.body.messages[1].content);
   assert.deepEqual(sent.history, history);
   assert.equal(sent.observation.view, 'cart');
-  assert.equal(sent.instruction, 'Find a keyboard.');\n  assert.deepEqual(sent.constraints, { category: 'mechanical_keyboard', max_price: 500, min_rating: 4.5, delivery: 'next_day' });
+  assert.equal(sent.instruction, 'Find a keyboard.');
+  assert.deepEqual(sent.constraints, { category: 'mechanical_keyboard', max_price: 500, min_rating: 4.5, delivery: 'next_day' });
   assert.equal(request.url, 'https://example.invalid/v1/chat/completions');
   assert.equal(request.body.enable_thinking, false);
   assert.equal(request.body.response_format.type, 'json_object');
