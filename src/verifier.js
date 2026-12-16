@@ -14,7 +14,7 @@ export function verify(task, cart, products) {
   const reasons = [];
   if (!Array.isArray(products) ||
       Array.from(products).some(product => !product || typeof product !== 'object' ||
-        typeof product.id !== 'string' || !product.id.trim()) ||
+        typeof product.id !== 'string' || !/^product_\d+$/.test(product.id)) ||
       new Set(products.map(product => product.id)).size !== products.length) {
     return { status: 'FAIL', reasons: ['invalid_catalog'], products: [] };
   }
