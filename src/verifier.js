@@ -12,6 +12,12 @@ export function validateTask(task) {
 export function verify(task, cart, products) {
   validateTask(task);
   const reasons = [];
+  if (!Array.isArray(products) ||
+      products.some(product => !product || typeof product !== 'object' ||
+        typeof product.id !== 'string' || !product.id.trim()) ||
+      new Set(products.map(product => product.id)).size !== products.length) {
+    return { status: 'FAIL', reasons: ['invalid_catalog'], products: [] };
+  }
   if (!Array.isArray(cart)) return { status: 'FAIL', reasons: ['invalid_cart_state'], products: [] };
   if (cart.length === 0) reasons.push('cart_empty');
   if (cart.length !== 1 || cart.some(row => !row || row.quantity !== 1)) reasons.push('cart_quantity_failed');
