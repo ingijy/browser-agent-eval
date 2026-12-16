@@ -13,7 +13,7 @@ Available actions (these are capabilities, not an ordered plan):
 - finish: target ""; stops execution. An independent verifier checks actual final state; your explanation cannot determine PASS.
 You may finish whenever appropriate. There is no required action sequence. Recover from action errors using the next observation and history. Complete the task within the remaining step budget.`;
 
-export function validateDecision(d, observation) {
+export function validateDecision(d, observation, constraints) {
   const bad = (detail = 'action_or_target_not_available') => { throw new Error(`invalid_llm_action:${detail}`); };
   if (!d || typeof d !== 'object' || Array.isArray(d) || Object.keys(d).length !== 3 ||
       typeof d.action !== 'string' || typeof d.target !== 'string' ||
@@ -21,7 +21,7 @@ export function validateDecision(d, observation) {
   if (d.reasoning_summary.length > 240) bad('summary_exceeds_240_characters');
   switch (d.action) {
     case 'open': if (d.target !== '/') bad(); break;
-    case 'search': if (observation.view !== 'catalog' || d.target.length > 200) bad(); break;
+    case 'search': if (observation.view !== 'catalog' || d.target.length > 200) bad(); break;\n    case 'filter': {\n      const keys = constraints ? Object.keys(constraints).sort() : [];\n      const targetKeys = d.target && typeof d.target === 'object' && !Array.isArray(d.target) ? Object.keys(d.target).sort() : [];\n      if (observation.view !== 'catalog' || !constraints || keys.length !== targetKeys.length ||\n          keys.some((key, index) => key !== targetKeys[index] || d.target[key] !== constraints[key])) bad('filter_must_match_task_constraints');\n      break;\n    }
     case 'click_product':
       if (observation.view !== 'catalog' || !observation.products.some(p => p.id === d.target)) bad(); break;
     case 'inspect': case 'add_to_cart':
@@ -41,9 +41,9 @@ export class LLMAgent {
   async next({ task, observation, history, remaining_steps }) {
     const { decision, metadata } = await this.adapter.decide([
       { role: 'system', content: SYSTEM_PROMPT },
-      { role: 'user', content: JSON.stringify({ instruction: task.instruction, observation, history, remaining_steps }) },
+      { role: 'user', content: JSON.stringify({ instruction: task.instruction, constraints: task.constraints, observation, history, remaining_steps }) },
     ]);
-    try { return { ...validateDecision(decision, observation), model_call: metadata }; }
+    try { return { ...validateDecision(decision, observation, task.constraints), model_call: metadata }; }
     catch (error) {
       // Diagnostic shape only; do not persist raw model output or hidden reasoning.
       error.model_call = metadata;
