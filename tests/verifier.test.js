@@ -59,3 +59,13 @@ test('catalog schema and all checked-in tasks have real satisfying candidates', 
     assert.ok(products.some(p => verify(t, cart(p.id), products).status === 'PASS'), file);
   }
 });
+test('verifier rejects catalog prices and ratings outside their valid domains', () => {
+  const valid = products[4];
+  for (const patch of [{ price: -0.01 }, { rating: 5.01 }, { rating: -0.01 }]) {
+    const malformed = { ...valid, ...patch };
+    const result = verify(task, cart(malformed.id), [malformed]);
+    assert.equal(result.status, 'FAIL');
+    assert.ok(result.reasons.includes(patch.price !== undefined
+      ? 'price_constraint_failed' : 'rating_constraint_failed'));
+  }
+});
