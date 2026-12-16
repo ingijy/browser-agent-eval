@@ -86,6 +86,11 @@ test('missing or malformed catalog fails closed', () => {
     assert.equal(result.status, 'FAIL');
     assert.ok(result.reasons.includes('invalid_catalog'));
   }
+  const sparse = [...products];
+  delete sparse[0];
+  const sparseResult = verify(task, cart('product_05'), sparse);
+  assert.equal(sparseResult.status, 'FAIL');
+  assert.deepEqual(sparseResult.reasons, ['invalid_catalog']);
 });
 
 
