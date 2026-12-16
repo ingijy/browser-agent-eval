@@ -4,6 +4,7 @@ reasoning_summary must be a short user-facing decision explanation (one sentence
 Available actions (these are capabilities, not an ordered plan):
 - open: target "/"; opens the catalog and resets filters; usable from any view including blank.
 - search: target a string; searches and submits on the catalog view.
+- filter: target the exact structured task constraints; applies category, price, rating, and delivery filters on the catalog view.
 - click_product: target a product ID listed in the current catalog observation; opens its details.
 - inspect: target the current detail product ID; reads that detail again.
 - add_to_cart: target the current detail product ID; adds one unit. Repeating adds another unit.
@@ -16,12 +17,20 @@ You may finish whenever appropriate. There is no required action sequence. Recov
 export function validateDecision(d, observation, constraints) {
   const bad = (detail = 'action_or_target_not_available') => { throw new Error(`invalid_llm_action:${detail}`); };
   if (!d || typeof d !== 'object' || Array.isArray(d) || Object.keys(d).length !== 3 ||
-      typeof d.action !== 'string' || typeof d.target !== 'string' ||
+      typeof d.action !== 'string' ||
+      (typeof d.target !== 'string' && !(d.action === 'filter' && d.target && typeof d.target === 'object' && !Array.isArray(d.target))) ||
       typeof d.reasoning_summary !== 'string' || !d.reasoning_summary.trim()) bad('invalid_schema');
   if (d.reasoning_summary.length > 240) bad('summary_exceeds_240_characters');
   switch (d.action) {
     case 'open': if (d.target !== '/') bad(); break;
-    case 'search': if (observation.view !== 'catalog' || d.target.length > 200) bad(); break;\n    case 'filter': {\n      const keys = constraints ? Object.keys(constraints).sort() : [];\n      const targetKeys = d.target && typeof d.target === 'object' && !Array.isArray(d.target) ? Object.keys(d.target).sort() : [];\n      if (observation.view !== 'catalog' || !constraints || keys.length !== targetKeys.length ||\n          keys.some((key, index) => key !== targetKeys[index] || d.target[key] !== constraints[key])) bad('filter_must_match_task_constraints');\n      break;\n    }
+    case 'search': if (observation.view !== 'catalog' || d.target.length > 200) bad(); break;
+    case 'filter': {
+      const keys = constraints ? Object.keys(constraints).sort() : [];
+      const targetKeys = d.target && typeof d.target === 'object' && !Array.isArray(d.target) ? Object.keys(d.target).sort() : [];
+      if (observation.view !== 'catalog' || !constraints || keys.length !== targetKeys.length ||
+          keys.some((key, index) => key !== targetKeys[index] || d.target[key] !== constraints[key])) bad('filter_must_match_task_constraints');
+      break;
+    }
     case 'click_product':
       if (observation.view !== 'catalog' || !observation.products.some(p => p.id === d.target)) bad(); break;
     case 'inspect': case 'add_to_cart':
