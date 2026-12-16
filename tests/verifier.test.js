@@ -87,3 +87,26 @@ test('missing or malformed catalog fails closed', () => {
     assert.ok(result.reasons.includes('invalid_catalog'));
   }
 });
+
+
+test('independent cart oracle agrees with the verifier across every task and catalog item', () => {
+  const taskFiles = readdirSync(new URL('../tasks/', import.meta.url)).filter(name => name.endsWith('.json'));
+  let checked = 0;
+  for (const file of taskFiles) {
+    const current = validateTask(JSON.parse(readFileSync(new URL(`../tasks/${file}`, import.meta.url), 'utf8')));
+    const c = current.success_conditions;
+    for (const product of products) {
+      const expected = product.category === c.category &&
+        Number.isFinite(product.price) && product.price >= 0 && product.price <= c.max_price &&
+        Number.isFinite(product.rating) && product.rating >= c.min_rating && product.rating <= 5 &&
+        product.delivery === c.delivery;
+      const actual = verify(current, cart(product.id), products);
+      assert.equal(actual.status, expected ? 'PASS' : 'FAIL', `${file}: ${product.id}`);
+      checked++;
+    }
+    assert.equal(verify(current, [], products).status, 'FAIL', `${file}: empty cart`);
+    assert.equal(verify(current, [...cart(products[0].id), ...cart(products[1].id)], products).status,
+      'FAIL', `${file}: multiple products`);
+  }
+  assert.equal(checked, taskFiles.length * products.length);
+});
